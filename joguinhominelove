@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MineLove</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Estilos inspirados em Minecraft: cores blocadas e uma fonte legível */
+        @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
+        
+        :root {
+            /* Paleta de Cores do Minecraft */
+            --mc-sky-light: #87CEEB; /* Azul claro do céu */
+            --mc-sky-dark: #6495ED; /* Azul mais escuro para gradiente */
+            --mc-grass-top: #73B552; /* Verde vivo da grama no topo */
+            --mc-grass-side: #639E4C; /* Verde mais escuro para a lateral */
+            --mc-dirt: #8F6A4F; /* Terra marrom */
+            --mc-stone: #A0A0A0; /* Pedra */
+            --mc-wood-planks: #D2B48C; /* Tábua de madeira clara */
+            --mc-wood-log: #8B4513; /* Tronco de madeira escura */
+            --mc-leaf: #528E4C; /* Folha */
+            --mc-water: #4682B4; /* Água */
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            min-height: 100vh;
+            background-color: var(--mc-sky-light); /* Fundo base do céu */
+            overflow-x: hidden; /* Evita scroll horizontal por conta dos fundos */
+        }
+
+        /* Fundo com nuvens e montanhas de blocos */
+        .minecraft-bg-sky {
+            position: relative;
+            background: linear-gradient(to bottom, var(--mc-sky-light) 0%, var(--mc-sky-dark) 100%);
+            min-height: 100vh;
+            padding: 4rem 2rem;
+            box-sizing: border-box;
+            overflow: hidden; 
+        }
+
+        /* Nuvens (SVG embutido) */
+        .minecraft-bg-sky::before {
+            content: '';
+            position: absolute;
+            top: 5%;
+            left: 0;
+            width: 100%;
+            height: 150px; 
+            background-image: 
+                url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 20"><rect x="0" y="5" width="20" height="10" fill="%23FFFFFF"/><rect x="15" y="0" width="10" height="10" fill="%23FFFFFF"/><rect x="25" y="5" width="20" height="10" fill="%23FFFFFF"/><rect x="40" y="0" width="10" height="10" fill="%23FFFFFF"/><rect x="50" y="5" width="20" height="10" fill="%23FFFFFF"/><rect x="65" y="0" width="10" height="10" fill="%23FFFFFF"/><rect x="75" y="5" width="20" height="10" fill="%23FFFFFF"/></svg>'),
+                url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 20"><rect x="0" y="5" width="20" height="10" fill="%23E0E0E0"/><rect x="15" y="0" width="10" height="10" fill="%23E0E0E0"/><rect x="25" y="5" width="20" height="10" fill="%23E0E0E0"/><rect x="40" y="0" width="10" height="10" fill="%23E0E0E0"/><rect x="50" y="5" width="20" height="10" fill="%23E0E0E0"/><rect x="65" y="0" width="10" height="10" fill="%23E0E0E0"/><rect x="75" y="5" width="20" height="10" fill="%23E0E0E0"/></svg>');
+            background-repeat: repeat-x;
+            background-size: 150px auto, 120px auto; 
+            background-position: 0% 0%, 50% 50%;
+            animation: moveClouds 120s linear infinite; 
+            z-index: 1;
+            pointer-events: none; 
+        }
+
+        /* Montanhas de Blocos de Terra (SVG embutido) */
+        .minecraft-bg-sky::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 300px; 
+            background-image: 
+                /* Pilha de blocos de terra e grama */
+                url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 350 50"><rect x="0" y="40" width="350" height="10" fill="%238F6A4F"/><rect x="0" y="30" width="350" height="10" fill="%2373B552"/><rect x="30" y="20" width="40" height="10" fill="%238F6A4F"/><rect x="30" y="10" width="40" height="10" fill="%2373B552"/><rect x="100" y="20" width="60" height="10" fill="%238F6A4F"/><rect x="100" y="10" width="60" height="10" fill="%2373B552"/><rect x="200" y="30" width="50" height="10" fill="%238F6A4F"/><rect x="200" y="20" width="50" height="10" fill="%2373B552"/><rect x="280" y="20" width="70" height="10" fill="%238F6A4F"/><rect x="280" y="10" width="70" height="10" fill="%2373B552"/></svg>');
+            background-repeat: repeat-x;
+            background-size: 350px auto; 
+            background-position: 0% 0%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        @keyframes moveClouds {
+            from { background-position: 0% 0%, 50% 50%; }
+            to { background-position: 100% 0%, 150% 50%; }
+        }
+        
+        /* Estilos dos botões das abas (Inventário) */
+        .tab-btn {
+            background-color: var(--mc-wood-planks);
+            border: 4px solid var(--mc-wood-log);
+            color: #4A2E1C; 
+            text-shadow: 1px 1px 0px #FFFFFF80; 
+            transition: all 0.1s;
+        }
+
+        .tab-btn:hover:not(.active) {
+            background-color: #E0C1A0; 
+            transform: translateY(-2px);
+            box-shadow: 0 4px 0 var(--mc-wood-log);
+        }
+
+        .tab-btn.active {
+            background-color: var(--mc-stone);
+            border-color: #606060;
+            transform: translateY(0);
+            box-shadow: inset 0 3px 5px rgba(0,0,0,0.4);
+            color: #1A1A1A; 
+        }
+
+        /* Card principal (O Bloco de Comando) */
+        .minecraft-card {
+            background-color: rgba(255, 255, 255, 0.95); 
+            border: 6px solid var(--mc-stone);
+            box-shadow: 8px 8px 0px 0px rgba(0,0,0,0.5);
+            position: relative; 
+            z-index: 10;
+        }
+
+        /* Fonte Pixelizada */
+        .text-pixel {
+            font-family: 'Press Start 2P', cursive;
+        }
+
+        /* Animação do coração */
+        .heart-icon {
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        /* Cores de Títulos */
+        .text-header-title { color: var(--mc-wood-log); text-shadow: 2px 2px 0 #000000; }
+        .text-header-subtitle { color: var(--mc-grass-top); text-shadow: 1px 1px 0 #000000; }
+        .text-quest-title-green { color: var(--mc-grass-top); }
+        .text-quest-title-blue { color: var(--mc-water); }
+        .text-quest-title-brown { color: var(--mc-dirt); }
+        .text-quest-title-red { color: #CC0000; } 
+        .text-general { color: #333333; } 
+        
+        /* Painel de Notificação (Alerta) */
+        .bg-yellow-panel {
+            background-color: #FFFACD; 
+            border-color: #B8860B; 
+        }
+
+        /* Cores para a Quest 2 (Zumbi/Redstone) */
+        .text-redstone-dark {
+            color: #A00000; 
+            text-shadow: 1px 1px 0 #FFBBBB; 
+        }
+
+        .bg-redstone-panel {
+            background-color: #FFDDDD; 
+            border-color: #CC0000; 
+        }
+
+        /* --- Estilos para o Jogo da Quest 2 --- */
+        @keyframes explode {
+            0% { transform: scale(1); opacity: 1; filter: hue-rotate(0deg); text-shadow: none; }
+            50% { transform: scale(1.5) rotate(15deg); opacity: 0.8; text-shadow: 0 0 10px red, 0 0 20px yellow; }
+            100% { transform: scale(3); opacity: 0; filter: hue-rotate(360deg); }
+        }
+
+        .heart-icon.animate-explosion {
+            animation: explode 0.5s ease-out forwards;
+        }
+
+        @keyframes popIn {
+            0% { opacity: 0; transform: scale(0.5) translateY(50px); }
+            80% { opacity: 1; transform: scale(1.1) translateY(-10px); }
+            100% { transform: scale(1) translateY(0); }
+        }
+
+        .animate-pop-in {
+            animation: popIn 0.5s ease-out forwards;
+        }
+
+        #click-heart {
+            display: inline-block;
+            cursor: pointer;
+            font-size: 8rem; 
+            transition: transform 0.1s ease-out; 
+            user-select: none;
+        }
+    </style>
+</head>
+<body class="p-4 md:p-8">
+
+    <!-- Caixa de Mensagem (Substitui o alert()) -->
+    <div id="message-box" class="fixed inset-0 z-50 hidden items-center justify-center bg-black bg-opacity-75">
+        <div class="minecraft-card p-6 w-11/12 md:w-1/3 text-center">
+            <h2 class="text-xl md:text-2xl font-bold text-red-700 mb-4 text-pixel">ALERTA!</h2>
+            <p id="message-content" class="text-gray-800 mb-6">Mensagem padrão.</p>
+            <button onclick="hideMessageBox()" class="tab-btn px-6 py-2 rounded text-base">Entendido</button>
+        </div>
+    </div>
+
+    <div class="minecraft-bg-sky min-h-[90vh] p-4 md:p-8 rounded-lg relative z-10">
+        
+        <!-- HEADER: Título MineLove --><header class="text-center mb-10 relative z-20">
+            <h1 class="text-5xl md:text-7xl font-bold text-header-title text-pixel leading-snug">
+                MineLove
+            </h1>
+            <p class="text-2xl md:text-3xl text-header-subtitle text-pixel mt-2">
+                Aventura para Davi
+            </p>
+        </header>
+
+        <main class="max-w-6xl mx-auto relative z-20">
+            
+            <!-- ABAS / INVENTÁRIO DE QUESTS --><div class="flex flex-wrap justify-center gap-2 mb-8 p-3 rounded-xl tabs-container-bg shadow-xl">
+                
+                <button id="tab-btn-1" class="tab-btn px-4 py-2 rounded-lg text-sm md:text-lg active" data-tab="quest-1">
+                    ⛏️ Quest 1: A Picareta Inicial
+                </button>
+                <button id="tab-btn-2" class="tab-btn px-4 py-2 rounded-lg text-sm md:text-lg" data-tab="quest-2">
+                    🔥 Quest 2: A Fornalha da Resposta
+                </button>
+                <button id="tab-btn-3" class="tab-btn px-4 py-2 rounded-lg text-sm md:text-lg" data-tab="quest-3">
+                    🛠️ Quest 3: Mesa de Trabalho
+                </button>
+                <button id="tab-btn-4" class="tab-btn px-4 py-2 rounded-lg text-sm md:text-lg" data-tab="quest-4">
+                    ❤️ Quest 4: O Coração de Redstone
+                </button>
+            </div>
+
+            <!-- CONTEÚDO DAS ABAS --><div id="content-container" class="minecraft-card p-6 md:p-10">
+
+                <!-- Quest 1: O Primeiro Bloco (Introdução) --><div id="quest-1" class="tab-content">
+                    <h2 class="text-4xl font-bold mb-4 text-quest-title-green text-pixel">Bem-vindo ao Mundo, Davi!</h2>
+                    <p class="text-xl mb-6 text-general">
+                        Cliquei no botão de iniciar a nossa aventura de amor e tudo que vejo é você.
+                        Assim como o primeiro bloco de terra que a gente mina, você foi o início de tudo para mim: o primeiro passo, a fundação e a base sólida onde construí a minha felicidade.
+                    </p>
+                    <p class="text-lg text-light">
+                        Para prosseguir na aventura, selecione a próxima missão no seu inventário de quests (as abas acima). A próxima é a mais importante!
+                    </p>
+                    
+                    <!-- BOTÃO DE NAVEGAÇÃO 1 -->
+                    <div class="text-center mt-8">
+                        <button onclick="showTab('quest-2')" class="btn-accept tab-btn px-6 py-3 rounded-lg text-lg font-bold shadow-md hover:shadow-xl transform hover:-translate-y-1 transition duration-300">
+                            Próxima Quest: Fornalha 🔥
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Quest 2: Jogo do Coração e Zumbi --><div id="quest-2" class="tab-content hidden text-center">
+                    <h2 class="text-4xl font-bold mb-6 text-quest-title-blue text-pixel">
+                        🔥 Missão Principal: Ative o Coração
+                    </h2>
+                    <p class="text-xl mb-8 text-general">
+                        Para provar que seu coração bate em sincronia com o meu, clique **3 vezes** no coração abaixo. Aventureiros de verdade não desistem!
+                    </p>
+
+                    <!-- Jogo do Coração -->
+                    <div class="relative inline-block mb-2">
+                        <span id="click-heart" class="text-6xl cursor-pointer heart-icon">❤️</span>
+                    </div>
+                    <!-- Feedback visual do contador -->
+                    <p id="click-counter-feedback" class="text-lg font-semibold text-red-600 mb-8 text-pixel">
+                        <!-- O feedback será inserido aqui pelo JS -->
+                    </p>
+
+                    <!-- Revelação do Zumbi e Mensagem Final -->
+                    <div id="zombie-reveal-box" class="hidden p-6 rounded-xl border-4 border-yellow-800 bg-yellow-panel shadow-inner">
+                        <div id="zombie-icon" class="text-6xl mb-4 animate-pop-in">🧟</div>
+                        <p class="text-2xl md:text-3xl font-bold text-redstone-dark text-pixel leading-relaxed">
+                            Se eu fosse um zumbi, te perseguia a noite toda.
+                        </p>
+                        <!-- BOTÃO DE NAVEGAÇÃO 2 (Aparece com o Zumbi) -->
+                        <div class="text-center mt-6">
+                            <button onclick="showTab('quest-3')" class="btn-accept tab-btn px-6 py-3 rounded-lg text-lg font-bold shadow-md hover:shadow-xl transform hover:-translate-y-1 transition duration-300">
+                                Próxima Quest: Mesa de Trabalho 🛠️
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quest 3: Construindo o Futuro --><div id="quest-3" class="tab-content hidden">
+                    <h2 class="text-4xl font-bold mb-4 text-quest-title-brown text-pixel">🛠️ Mesa de Trabalho: O Projeto da Nossa Base</h2>
+                    <p class="text-xl mb-6 text-general">
+                        A aventura não termina, ela se transforma. Nossos planos futuros são como uma construção épica:
+                    </p>
+                    
+                    <ul class="list-none space-y-3 p-4 bg-gray-100 rounded-lg border-2 border-gray-400">
+                        <li class="flex items-start">
+                            <span class="text-2xl mr-3">🧱</span>
+                            <span class="text-lg text-general"><strong>A Fundação:</strong> Continuar a nos apoiar em cada desafio, sendo o porto seguro um do outro.</span>
+                        </li>
+                        <li class="flex items-start">
+                            <span class="text-2xl mr-3">🗺️</span>
+                            <span class="text-lg text-general"><strong>A Exploração:</strong> Viajar, descobrir novos biomas e criar memórias em cada canto do mapa.</span>
+                        </li>
+                        <li class="flex items-start">
+                            <span class="text-2xl mr-3">🛡️</span>
+                            <span class="text-lg text-general"><strong>A Proteção:</strong> Ser a armadura um do outro contra os 'Creepers' da vida, mantendo sempre o humor e a cumplicidade.</span>
+                        </li>
+                    </ul>
+
+                    <p class="text-lg mt-6 text-light">
+                        Nossa casa será mais do que blocos, será o nosso lar, cheio de itens raros e, o mais importante, amor.
+                    </p>
+
+                    <!-- BOTÃO DE NAVEGAÇÃO 3 -->
+                    <div class="text-center mt-8">
+                        <button onclick="showTab('quest-4')" class="btn-accept tab-btn px-6 py-3 rounded-lg text-lg font-bold shadow-md hover:shadow-xl transform hover:-translate-y-1 transition duration-300">
+                            Próxima Quest: Coração de Redstone ❤️
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Quest 4: O Coração de Redstone (Mensagem Final e Link) --><div id="quest-4" class="tab-content hidden">
+                    <h2 class="text-4xl font-bold mb-6 text-quest-title-red text-pixel flex items-center justify-center">
+                        ❤️ Redstone Ativada: O Final Feliz!
+                    </h2>
+                    <div class="text-center p-6 bg-redstone-panel rounded-xl border-4">
+                        <p class="text-xl mb-6 text-general">
+                            A Redstone ligou e a máquina do nosso amor está funcionando. 
+                            Você é a energia que me move, Davi! Para finalizar a nossa aventura e desbloquear a cena bônus, clique no botão "Aceito" abaixo.
+                        </p>
+                        
+                        <!-- Botão Final que Redireciona para o TikTok -->
+                        <button onclick="goToFinalVideo()" class="tab-btn px-8 py-4 rounded-lg text-2xl btn-reject font-bold shadow-lg transform hover:scale-105 transition duration-300">
+                            Aceito
+                        </button>
+                        
+                        <p class="text-lg mt-6 text-light">
+                            Meu amor por você é infinito, assim como o mapa do Minecraft, meu dengo!
+                        </p>
+                    </div>
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+    <script>
+        const tabButtons = document.querySelectorAll('.tab-btn');
+        const tabContents = document.querySelectorAll('.tab-content');
+        const messageBox = document.getElementById('message-box');
+        const messageContent = document.getElementById('message-content');
+        
+        // Variáveis do Jogo da Quest 2
+        let clickCount = 0;
+        const HEART_CLICKS_NEEDED = 3;
+
+        // Função para mostrar a caixa de mensagem personalizada (substitui alert())
+        function showMessageBox(message, title = "Mensagem do Jogo") {
+            document.querySelector('#message-box h2').innerText = title;
+            messageContent.innerText = message;
+            messageBox.classList.remove('hidden');
+            messageBox.classList.add('flex');
+        }
+
+        function hideMessageBox() {
+            messageBox.classList.add('hidden');
+            messageBox.classList.remove('flex');
+        }
+
+        // Função para trocar o conteúdo das abas E rolar para o topo (Smooth Scroll)
+        function showTab(tabId) {
+            // Esconde todos os conteúdos
+            tabContents.forEach(content => {
+                content.classList.add('hidden');
+            });
+
+            // Remove o estado 'active' de todos os botões
+            tabButtons.forEach(btn => {
+                btn.classList.remove('active');
+            });
+
+            // Mostra o conteúdo da aba selecionada
+            const activeContent = document.getElementById(tabId);
+            if (activeContent) {
+                activeContent.classList.remove('hidden');
+            }
+
+            // Ativa o botão da aba
+            const activeButton = document.querySelector(`[data-tab="${tabId}"]`);
+            if (activeButton) {
+                activeButton.classList.add('active');
+            }
+            
+            // ROLAGEM SUAVE: Garante que o usuário veja a nova quest imediatamente
+            const contentContainer = document.getElementById('content-container');
+            if (contentContainer) {
+                contentContainer.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+
+            // Inicializa a Quest 2 se for a aba ativa
+            if (tabId === 'quest-2') {
+                setupQuest2();
+            }
+        }
+
+        // --- Lógica da Quest 2 ---
+
+        // Função para atualizar o feedback visual sem usar pop-ups
+        function updateClickFeedback() {
+            const feedbackElement = document.getElementById('click-counter-feedback');
+            const remaining = HEART_CLICKS_NEEDED - clickCount;
+            if (remaining > 0) {
+                feedbackElement.innerText = `[ ${remaining} BLOCK(S) RESTANTES ]`;
+            } else {
+                feedbackElement.innerText = `[ MISSÃO CUMPRIDA! ]`;
+            }
+        }
+
+        function setupQuest2() {
+            const heart = document.getElementById('click-heart');
+            const zombieBox = document.getElementById('zombie-reveal-box');
+            
+            // Garante que o estado inicial da Quest 2 esteja correto
+            clickCount = 0;
+            heart.classList.remove('hidden', 'animate-explosion');
+            zombieBox.classList.add('hidden');
+            heart.style.transform = 'scale(1)';
+            heart.onclick = handleHeartClick;
+
+            // Inicializa o contador de cliques no ecrã
+            updateClickFeedback();
+        }
+
+        function handleHeartClick() {
+            const heart = document.getElementById('click-heart');
+
+            // Ignora cliques se o jogo já terminou
+            if (clickCount >= HEART_CLICKS_NEEDED) {
+                return;
+            }
+
+            clickCount++;
+            
+            // Feedback Visual: Aumenta o coração ligeiramente a cada clique
+            heart.style.transform = `scale(${1 + clickCount * 0.05})`;
+
+            // Atualiza o contador de cliques no ecrã
+            updateClickFeedback();
+
+            if (clickCount >= HEART_CLICKS_NEEDED) {
+                heart.onclick = null; // Impede mais cliques
+                triggerExplosion(heart);
+            } 
+        }
+
+        function triggerExplosion(element) {
+            // Inicia a animação de explosão
+            element.classList.add('animate-explosion');
+            
+            setTimeout(() => {
+                element.classList.add('hidden'); // Esconde o coração
+                
+                // Mostra o Zumbi e a Mensagem
+                const zombieBox = document.getElementById('zombie-reveal-box');
+                zombieBox.classList.remove('hidden');
+                zombieBox.classList.add('animate-pop-in');
+            }, 500); // 0.5s é a duração da animação 'explode'
+        }
+        // --- Fim da Lógica da Quest 2 ---
+
+        // Função de Ação Principal (Aceitar Proposta - MANTIDA para Quest 4)
+        function acceptProposal() {
+            const proposalMessage = `
+                Parabéns! Você minerou o diamante mais raro!
+                O nosso mundo agora é um multiplayer eterno. ❤️
+                (Continue explorando as outras abas para ver os próximos passos da nossa aventura!)
+            `;
+            showMessageBox(proposalMessage, "QUEST CONCLUÍDA!");
+        }
+
+        // Função para o botão da Quest 4, redirecionando para o TikTok
+        function goToFinalVideo() {
+            window.location.href = "https://www.tiktok.com/@jbugboo/video/7550710911619665158?q=lonely%20day&t=1761771033103";
+        }
+
+        // Event Listeners para os botões das abas
+        tabButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                const tabId = button.getAttribute('data-tab');
+                showTab(tabId);
+            });
+        });
+
+        // Inicializa mostrando a primeira aba (Quest 1)
+        document.addEventListener('DOMContentLoaded', () => {
+            showTab('quest-1');
+        });
+    </script>
+</body>
+</html>
